@@ -2,3 +2,6 @@ package-lock.json
 node_modules/
 package.json
 .env
+Crow-master
+include
+asio-1.36.0
