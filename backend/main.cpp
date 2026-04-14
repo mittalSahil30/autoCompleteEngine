@@ -7,116 +7,89 @@
 #include <vector>
 #include <string>
 #include <unordered_map>
+#include <set>
 #include <algorithm>
 using namespace std;
 
-struct TrieNode
-{
-   TrieNode *children[26];
-   bool isEnd;
-   int frequency;
-   std::vector<std::string> topSuggestions;
+struct Suggestion {
+   int freq;
+   string text;
 
-   TrieNode()
-   {
-      isEnd = false;
-      frequency = 0;
-      for (int i = 0; i < 26; i++)
-         children[i] = NULL;
+   bool operator<(const Suggestion& other) const {
+      if(freq != other.freq) {
+         return freq > other.freq;
+      }
+      return text < other.text;
    }
 };
 
-class Trie
-{
+struct TrieNode {
+   unordered_map<char, TrieNode*> children;
+   set<Suggestion> topK;
+   unordered_map<string, int> freqMap;
+
+   void updateTopK(string& sentence, int newFreq) {
+      auto it = find_if(topK.begin(), topK.end(), [&](const Suggestion& s) {
+         return s.text == sentence;
+      });
+
+      if(it != topK.end()) {
+         topK.erase(it);
+      }
+
+      topK.insert({newFreq, sentence});
+
+      if(topK.size() > 5) {
+         topK.erase(topK.begin());
+      }
+   }
+};
+
+class Trie {
 public:
    TrieNode *root;
    std::unordered_map<std::string, int> freq;
 
-   Trie()
-   {
+   Trie() {
       root = new TrieNode();
    }
 
-   void insert(std::string word)
-   {
+   void insert(string sentence, int count) {
       TrieNode *node = root;
 
-      for (char c : word)
-      {
-         int index = c - 'a';
+      for (char c : sentence) {
 
-         if (node->children[index] == NULL)
-         {
-            node->children[index] = new TrieNode();
+         if (node->children.find(c) == node->children.end()) {
+            node->children[c] = new TrieNode();
          }
 
-         node = node->children[index];
-
-         if (std::find(node->topSuggestions.begin(), node->topSuggestions.end(), word) == node->topSuggestions.end())
-         {
-            node->topSuggestions.push_back(word);
-         }
-
-         sort(node->topSuggestions.begin(), node->topSuggestions.end(), [this](const std::string &a, const std::string &b)
-              {
-               if(freq[a] == freq[b]) {
-               return a < b;
-            }
-            return freq[a] > freq[b]; });
+         node = node->children[c];
+         node->updateTopK(sentence, count);
       }
-      node->isEnd = true;
-      freq[word]++;
-      node->frequency = freq[word];
+         
    }
 
-   std::vector<std::string> getSuggestions(std::string prefix)
-   {
+   vector<string> getSuggestions(string prefix) {
       TrieNode *node = root;
 
-      for (char c : prefix)
-      {
-         int index = c - 'a';
+      for (char c : prefix) {
 
-         if (node->children[index] == NULL)
-         {
+         if (node->children.find(c) == node->children.end()) {
             return {};
          }
-         node = node->children[index];
+         node = node->children[c];
       }
-      return node->topSuggestions;
+
+      vector<string> suggestions;
+      for(auto it = node->topK.rbegin(); it != node->topK.rend(); ++it) {
+         suggestions.push_back(it->text);
+      }
+      return suggestions;
    }
 
-   void updateRankings(std::string word)
-   {
-      freq[word]++;
-      TrieNode *node = root;
-      for (char c : word)
-      {
-         int index = c - 'a';
-         node = node->children[index];
-
-         if (std::find(node->topSuggestions.begin(), node->topSuggestions.end(), word) == node->topSuggestions.end())
-         {
-            node->topSuggestions.push_back(word);
-         }
-
-         sort(node->topSuggestions.begin(), node->topSuggestions.end(), [this](const std::string &a, const std::string &b)
-              {
-                  if(freq[a] == freq[b]) {
-                     return a < b;
-                  }
-                  return freq[a] > freq[b]; });
-
-         if (node->topSuggestions.size() > 5)
-         {
-            node->topSuggestions.pop_back();
-         }
-      }
-   }
 };
 
-int main()
-{
+int main() {
    crow::SimpleApp app;
 
    CROW_ROUTE(app, "/")([]() { 
@@ -125,18 +98,11 @@ int main()
 
    CROW_ROUTE(app, "/search") ([&](const crow::request&req) {
       auto query = req.url_params.get("query");
-      if (!query)
-      {
+      if (!query){
          return crow::response(400, "Missing 'query' parameter");
       }
 
       Trie trie;
-      trie.insert("hello");
-      trie.insert("hi");
-      trie.insert("hey");
-      trie.insert("hola");
-      trie.insert("hallo");
-      trie.insert("helloo");
 
       auto suggestions = trie.getSuggestions(query);
 
@@ -147,8 +113,6 @@ int main()
       }
       return crow::response(response_body);
    });
-
-
 
    app.port(8080).multithreaded().run();
 }

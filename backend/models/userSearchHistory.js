@@ -1,20 +1,35 @@
-const { DataTypes } = require('sequelize');
-const Users = require('./Users');
-
 const sequelize = require('../config/db');
+const { DataTypes } = require('sequelize');
+const { User } = require('./Users');
 
-const UserHistory = sequelize.define('UserHistory', {
-   user_id: {
+const userSearchHistory = sequelize.define('userSearchHistory', {
+
+   id: {
       type: DataTypes.INTEGER,
-      allowNull: false,
-      autoIncrement: true,
-      primaryKey: true
-     
+      primaryKey: true,
+      autoIncrement: true
    },
-   query: DataTypes.STRING,
+   userId: {
+      type: DataTypes.INTEGER,
+      references: {
+         model: 'Users',
+         key: 'id'
+      }
+   },
+   query: {
+      type: DataTypes.STRING,
+      allowNull: false,
+   },
+   personalCount: {
+      type: DataTypes.INTEGER,
+      defaultValue: 1
+   }
 }, {
-   timestamps: true,
-   tableName: 'user_search_history'
+   timestamps: {
+      upadatedAt: true,
+      createdAt: true
+   },
+   tableName: 'userSearchHistory'
 });
 
-module.exports = UserHistory;
+module.exports = userSearchHistory;

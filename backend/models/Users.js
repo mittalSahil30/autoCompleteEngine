@@ -3,10 +3,10 @@ const sequelize = require('../config/db');
 
 
 const Users = sequelize.define('Users', {
-   user_id: {
-      autoINCREMENT: true,
+   id: {
       type: DataTypes.INTEGER,
       primaryKey: true,
+      autoIncrement: true,
    },
    username: {
       type: DataTypes.STRING,
@@ -15,6 +15,7 @@ const Users = sequelize.define('Users', {
    email: {
       type: DataTypes.STRING,
       unique: true,
+      allowNull: false,
    },
    password: {
       type: DataTypes.STRING,

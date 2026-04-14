@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const axios = require('axios');
+const Frequency = require('../models/GlobalFrequency');
+const userSearchHistory = require('../models/userSearchHistory');
+
 
 exports.getSuggestions = async (req, res) => {
 
@@ -12,11 +15,30 @@ exports.getSuggestions = async (req, res) => {
       }
       console.log(`Received search query: ${query}`);
 
+      const [ record, created ] = await Frequency.findOrCreate({
+         where: {word: query},
+      });
+
+      if(!created) {
+         record.frequency += 1;
+         await record.save();
+      }
+
+      const [ userSearchHistoryInstance, userSearchHistoryCreated ] = await userSearchHistory.findOrCreate({
+         where: { query },
+      });
+
+      if(!userSearchHistoryCreated) {
+         userSearchHistoryInstance.frequency += 1;
+         await userSearchHistoryInstance.save();
+      }
+
+
       const response = await axios.get(
          `http://127.0.0.1:8080/search?query=${query}`
       );
-
-      console.log("c++response", response.data);
+      
+      console.log("c++ response", response.data);
 
       res.json(response.data);
    } catch (error) {
