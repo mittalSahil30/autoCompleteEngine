@@ -5,3 +5,4 @@ package.json
 Crow-master
 include
 asio-1.36.0
+libmysql.dll

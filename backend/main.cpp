@@ -1,108 +1,63 @@
 #define ASIO_STANDALONE
 
-#include <cstring>
 #include "crow.h"
-
+#include <mysql.h>
+#include <cstring>
+#include "services/SearchEngine.h"
 #include <iostream>
 #include <vector>
 #include <string>
-#include <unordered_map>
-#include <set>
-#include <algorithm>
+#include <cstdlib>
+
 using namespace std;
 
-struct Suggestion {
-   int freq;
-   string text;
-
-   bool operator<(const Suggestion& other) const {
-      if(freq != other.freq) {
-         return freq > other.freq;
-      }
-      return text < other.text;
-   }
-};
-
-struct TrieNode {
-   unordered_map<char, TrieNode*> children;
-   set<Suggestion> topK;
-   unordered_map<string, int> freqMap;
-
-   void updateTopK(string& sentence, int newFreq) {
-      auto it = find_if(topK.begin(), topK.end(), [&](const Suggestion& s) {
-         return s.text == sentence;
-      });
-
-      if(it != topK.end()) {
-         topK.erase(it);
-      }
-
-      topK.insert({newFreq, sentence});
-
-      if(topK.size() > 5) {
-         topK.erase(topK.begin());
-      }
-   }
-};
-
-class Trie {
-public:
-   TrieNode *root;
-   std::unordered_map<std::string, int> freq;
-
-   Trie() {
-      root = new TrieNode();
+void hydrateTrie(Trie &trie) {
+   MYSQL *conn = mysql_init(nullptr);
+   if(!(mysql_real_connect(conn, "localhost", getenv("DB_USER"), getenv("DB_PASSWORD"), getenv("DB_NAME"), 3306, nullptr, 0))) {
+      cerr << "MySQL connection error: " << mysql_error(conn) << endl;
+      exit(1);
    }
 
-   void insert(string sentence, int count) {
-      TrieNode *node = root;
+   cout << "[System] Connected to MySQL database successfully." << endl;
 
-      for (char c : sentence) {
-
-         if (node->children.find(c) == node->children.end()) {
-            node->children[c] = new TrieNode();
-         }
-
-         node = node->children[c];
-         node->updateTopK(sentence, count);
-      }
-         
+   if(mysql_query(conn, "SELECT query, count FROM global_frequency")) {
+      cerr << "MySQL query error: " << mysql_error(conn) << endl;
+      mysql_close(conn);
+      exit(1);
    }
 
-   vector<string> getSuggestions(string prefix) {
-      TrieNode *node = root;
+   MYSQL_RES *result = mysql_store_result(conn);
+   MYSQL_ROW row;
 
-      for (char c : prefix) {
+   int loadedCount = 0;
+   while((row = mysql_fetch_row(result))) {
+      string query = row[0];
+      int frequency = atoi(row[1]);
 
-         if (node->children.find(c) == node->children.end()) {
-            return {};
-         }
-         node = node->children[c];
-      }
-
-      vector<string> suggestions;
-      for(auto it = node->topK.rbegin(); it != node->topK.rend(); ++it) {
-         suggestions.push_back(it->text);
-      }
-      return suggestions;
+      trie.insert(query, frequency);
+      loadedCount++;
    }
+   cout << "[System] Loaded " << loadedCount << " queries into trie." << endl;
 
-};
+   mysql_free_result(result);
+   mysql_close(conn);
+}
 
 int main() {
    crow::SimpleApp app;
+   Trie trie;
+
+   hydrateTrie(trie);
 
    CROW_ROUTE(app, "/")([]() { 
       return "C++ Server Running 🚀"; 
-   });
+   }); 
 
    CROW_ROUTE(app, "/search") ([&](const crow::request&req) {
       auto query = req.url_params.get("query");
       if (!query){
          return crow::response(400, "Missing 'query' parameter");
       }
-
-      Trie trie;
 
       auto suggestions = trie.getSuggestions(query);
 
