@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
+const bcrypt = require('bcrypt');
 
 
 const Users = sequelize.define('Users', {
@@ -25,5 +26,9 @@ const Users = sequelize.define('Users', {
    timeStamps: true,
    tableName: 'users'
 });
+
+Users.beforeCreate(async (user) => {
+   user.password = await bcrypt.hash(user.password, 10);
+})
 
 module.exports = Users;

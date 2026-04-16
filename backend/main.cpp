@@ -8,12 +8,18 @@
 #include <vector>
 #include <string>
 #include <cstdlib>
+unsigned int ssl_mode = 0;
+
 
 using namespace std;
 
 void hydrateTrie(Trie &trie) {
    MYSQL *conn = mysql_init(nullptr);
-   if(!(mysql_real_connect(conn, "localhost", getenv("DB_USER"), getenv("DB_PASSWORD"), getenv("DB_NAME"), 3306, nullptr, 0))) {
+
+   unsigned int ssl_mode = SSL_MODE_DISABLED;
+   mysql_options(conn, MYSQL_OPT_SSL_MODE, &ssl_mode);
+   if (!(mysql_real_connect(conn, "localhost","root", "qw12!@qw12", "autocomplete_db", 3306, nullptr, 0)))
+   {
       cerr << "MySQL connection error: " << mysql_error(conn) << endl;
       exit(1);
    }
