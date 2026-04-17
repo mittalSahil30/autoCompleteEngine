@@ -8,10 +8,15 @@ exports.signup = async (req, res) => {
       const { username, email, password } = req.body;
 
       const newUser = await Users.create({ username, email, password });
-      res.status(201).json({ message: 'User created successfully', user: newUser });
+      res.status(201).json({ 
+         success: true,
+         userId: newUser.id,
+         username: newUser.username
+      });
    } catch (error) {
-      console.error('Error creating user:', error);
-      res.status(500).json({ error: 'Failed to create user' });
+      res.status(400).json({
+         error: 'Failed to create user'
+      });
    }
 }
 
@@ -30,9 +35,9 @@ exports.login = async (req, res) => {
          return res.status(401).json({ error: 'Invalid password' });
       }
       
-      res.status(200).json({ message: 'Login successful', user });
+      res.status(200).json({ userId: user.id, username: user.username });
    } catch (error) {
-      console.error('Error during login:', error);
-      res.status(500).json({ error: 'Failed to login' });
+
+      res.status(500).json({ error: 'Invalid Credentials' });
    }
 }

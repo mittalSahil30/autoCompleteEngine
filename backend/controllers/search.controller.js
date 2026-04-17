@@ -8,7 +8,7 @@ const userSearchHistory = require('../models/userSearchHistory');
 exports.getSuggestions = async (req, res) => {
 
    try {
-      const { query } = req.query;
+      const { query, userId } = req.query;
 
       if(!query) {
          return res.status(400).json({error: 'Query parameter is required'});
@@ -35,7 +35,7 @@ exports.getSuggestions = async (req, res) => {
 
 
       const response = await axios.get(
-         `http://127.0.0.1:8080/search?query=${query}`
+         `http://127.0.0.1:8080/search?query=${query}&userId=${userId}`
       );
       
       console.log("c++ response", response.data);
