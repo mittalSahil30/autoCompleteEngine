@@ -9,8 +9,7 @@
 #include <algorithm>
 using namespace std;
 
-struct Suggestion
-{
+struct Suggestion {
    int freq;
    string text;
 
@@ -24,51 +23,41 @@ struct Suggestion
    }
 };
 
-struct TrieNode
-{
+struct TrieNode {
    unordered_map<char, TrieNode *> children;
    set<Suggestion> topK;
-   unordered_map<string, int> freqMap;
 
-   void updateTopK(string &sentence, int newFreq)
-   {
+   void updateTopK(string &sentence, int newFreq) {
       auto it = find_if(topK.begin(), topK.end(), [&](const Suggestion &s)
                         { return s.text == sentence; });
 
-      if (it != topK.end())
-      {
+      if (it != topK.end()) {
          topK.erase(it);
       }
 
       topK.insert({newFreq, sentence});
 
-      if (topK.size() > 5)
-      {
+      if (topK.size() > 5) {
          topK.erase(topK.begin());
       }
    }
 };
 
-class Trie
-{
-public:
+class Trie {
+private: 
    TrieNode *root;
-   std::unordered_map<std::string, int> freq;
 
-   Trie()
-   {
+public:
+
+   Trie() {
       root = new TrieNode();
    }
 
-   void insert(string sentence, int count)
-   {
+   void insert(string sentence, int count) {
       TrieNode *node = root;
 
-      for (char c : sentence)
-      {
-
-         if (node->children.find(c) == node->children.end())
-         {
+      for (char c : sentence) {
+         if (node->children.find(c) == node->children.end()) {
             node->children[c] = new TrieNode();
          }
 
@@ -77,12 +66,10 @@ public:
       }
    }
 
-   vector<string> getSuggestions(string prefix)
-   {
+   vector<string> getSuggestions(string prefix) {
       TrieNode *node = root;
 
-      for (char c : prefix)
-      {
+      for (char c : prefix) {
 
          if (node->children.find(c) == node->children.end())
          {
@@ -92,8 +79,7 @@ public:
       }
 
       vector<string> suggestions;
-      for (auto it = node->topK.rbegin(); it != node->topK.rend(); ++it)
-      {
+      for (auto it = node->topK.rbegin(); it != node->topK.rend(); ++it) {
          suggestions.push_back(it->text);
       }
       return suggestions;
