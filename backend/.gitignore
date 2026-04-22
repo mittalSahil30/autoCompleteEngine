@@ -6,3 +6,5 @@ Crow-master
 include
 asio-1.36.0
 libmysql.dll
+
+g++ main.cpp -o server.exe -std=c++17 -DWIN32_LEAN_AND_MEAN -Iinclude -I"G:\mysql-connector\mysql-connector-c-6.1.11-winx64\include" -L"G:\mysql-connector\mysql-connector-c-6.1.11-winx64\lib" -lmysql -lws2_32 -lmswsock -pthread

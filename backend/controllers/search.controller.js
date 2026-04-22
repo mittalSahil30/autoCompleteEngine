@@ -16,7 +16,7 @@ exports.getSuggestions = async (req, res) => {
       console.log(`Received search query: ${query}`);
 
       const [ record, created ] = await Frequency.findOrCreate({
-         where: {word: query},
+         where: {query: query},
       });
 
       if(!created) {
@@ -25,7 +25,7 @@ exports.getSuggestions = async (req, res) => {
       }
 
       const [ userSearchHistoryInstance, userSearchHistoryCreated ] = await userSearchHistory.findOrCreate({
-         where: { query },
+         where: { query: query },
       });
 
       if(!userSearchHistoryCreated) {

@@ -26,7 +26,7 @@ void hydrateTrie(Trie &trie) {
    unsigned int ssl_mode = SSL_MODE_DISABLED;
    mysql_options(conn, MYSQL_OPT_SSL_MODE, &ssl_mode);
 
-   if (!(mysql_real_connect(conn, "localhost","root", "qw12!@qw12", "autocomplete_db", 3306, nullptr, 0)))
+   if (!(mysql_real_connect(conn, "localhost","root", "password", "db_name", 3306, nullptr, 0)))
    {
       cerr << "MySQL connection error: " << mysql_error(conn) << endl;
       exit(1);
@@ -129,7 +129,7 @@ int main() {
             unsigned int ssl_mode = SSL_MODE_DISABLED;
             mysql_options(conn, MYSQL_OPT_SSL_MODE, &ssl_mode);
 
-            if (!(mysql_real_connect(conn, "localhost", "root", "qw12!@qw12", "autocomplete_db", 3306, nullptr, 0)))
+            if (!(mysql_real_connect(conn, "localhost", "root", "passoword", "db_name", 3306, nullptr, 0)))
             {
                cout << "[System] Failed to connect to MySQL for user trie hydration." << endl;
 
