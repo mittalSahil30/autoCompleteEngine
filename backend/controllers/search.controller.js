@@ -13,6 +13,7 @@ exports.getSuggestions = async (req, res) => {
       if(!query) {
          return res.status(400).json({error: 'Query parameter is required'});
       }
+
       console.log(`Received search query: ${query}`);
 
       const [ record, created ] = await Frequency.findOrCreate({
@@ -20,16 +21,16 @@ exports.getSuggestions = async (req, res) => {
       });
 
       if(!created) {
-         record.frequency += 1;
+         record.count += 1;
          await record.save();
       }
 
       const [ userSearchHistoryInstance, userSearchHistoryCreated ] = await userSearchHistory.findOrCreate({
-         where: { query: query },
+         where: { query: query, userId: userId },
       });
 
       if(!userSearchHistoryCreated) {
-         userSearchHistoryInstance.frequency += 1;
+         userSearchHistoryInstance.personalCount += 1;
          await userSearchHistoryInstance.save();
       }
 
