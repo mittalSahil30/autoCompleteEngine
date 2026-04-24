@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { fetchSuggestions } from '../api/search';
+import { fetchSuggestions, saveSelectedQuery } from '../api/search';
 
 export const useSearch = (userId) => {
   const [query, setQuery] = useState('');
@@ -37,11 +37,18 @@ export const useSearch = (userId) => {
     return () => clearTimeout(debounceRef.current);
   }, [query, userId]);
 
-  const selectSuggestion = (text) => {
+  const selectSuggestion = async (text) => {
     setQuery(text);
     setSuggestions([]);
     setDidYouMean(null);
     setIsOpen(false);
+
+    try {
+      await saveSelectedQuery({ query: text, userId });
+
+    } catch (err) {
+      console.error('Failed to save the selected Query:', err);
+    }
   };
 
   const clearSearch = () => {

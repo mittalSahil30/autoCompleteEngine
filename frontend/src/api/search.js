@@ -25,3 +25,8 @@ export const fetchSuggestions = async ({ query, userId }) => {
 
   return { suggestions, didYouMean: spellSuggestion };
 };
+
+
+export const saveSelectedQuery = async ({ query, userId }) => {
+  await axios.post(`${BASE_URL}/select`, { query, userId });
+};
