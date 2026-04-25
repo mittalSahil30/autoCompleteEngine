@@ -30,3 +30,15 @@ export const fetchSuggestions = async ({ query, userId }) => {
 export const saveSelectedQuery = async ({ query, userId }) => {
   await axios.post(`${BASE_URL}/select`, { query, userId });
 };
+
+
+export const fetchRecentSearches = async (userId) => {
+  const res = await axios.get(`${BASE_URL}/recent`, { params: { userId } });
+  return res.data.recent || [];
+};
+
+// GET /api/search/trending
+export const fetchTrendingSearches = async () => {
+  const res = await axios.get(`${BASE_URL}/trending`);
+  return res.data.trending || [];
+};

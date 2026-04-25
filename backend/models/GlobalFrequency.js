@@ -21,10 +21,7 @@ const GlobalFrequency = sequilize.define('GlobalFrequency', {
       defaultValue: false
    }
 }, {
-   timestamps: {
-      updatedAt: true,
-      createdAt: true
-   },
+   timeStamps: true,
    tableName: 'global_frequency'
 });
 

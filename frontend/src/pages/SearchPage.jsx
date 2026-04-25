@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import SearchBar from '../components/SearchBar';
 
@@ -17,36 +18,28 @@ const SearchPage = () => {
 
   return (
     <div className="search-page">
-      {/* ── Navbar ── */}
       <nav className="search-nav">
-        <div className="nav-brand">
-          <LogoIcon />
-          Queryx
-        </div>
+        <div className="nav-brand"><LogoIcon /> Queryx</div>
         <div className="nav-user">
+          <Link to="/about" className="nav-logout-btn" style={{ textDecoration: 'none' }}>
+            About
+          </Link>
           {username && (
             <span className="nav-username">
-              Signed in as <span>{username}</span>
+              Hi, <span>{username}</span>
             </span>
           )}
-          <button className="nav-logout-btn" onClick={logout}>
-            Sign out
-          </button>
+          <button className="nav-logout-btn" onClick={logout}>Sign out</button>
         </div>
       </nav>
 
-      {/* ── Hero ── */}
       <main className="search-hero">
         <h1 className="search-hero-title">
           What are you<br /><em>looking for?</em>
         </h1>
         <p className="search-hero-sub">Personalised · Intelligent · Instant</p>
-
         <SearchBar userId={userId} />
-
-        <div className="search-hint">
-          powered by your history + global trends
-        </div>
+        <div className="search-hint">powered by your history + global trends</div>
       </main>
     </div>
   );

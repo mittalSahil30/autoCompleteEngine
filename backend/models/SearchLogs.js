@@ -21,10 +21,7 @@ const SearchLogs = sequilize.define('SearchLogs', {
    },
 
 }, {
-   timestamps: {
-      createdAt: true,
-      updatedAt: true
-   }
+   timeStamps: true,
 });
 
 module.exports = SearchLogs;

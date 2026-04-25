@@ -1,6 +1,6 @@
 const sequelize = require('../config/db');
 const { DataTypes } = require('sequelize');
-const { User } = require('./Users');
+const { Users } = require('./Users');
 
 const userSearchHistory = sequelize.define('userSearchHistory', {
 
@@ -25,10 +25,7 @@ const userSearchHistory = sequelize.define('userSearchHistory', {
       defaultValue: 1
    }
 }, {
-   timestamps: {
-      upadatedAt: true,
-      createdAt: true
-   },
+   timeStamps: true,
    tableName: 'userSearchHistory'
 });
 

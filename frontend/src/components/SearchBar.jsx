@@ -1,6 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { useSearch } from '../hooks/useSearch';
 import SuggestionDropdown from './SuggestionDropdown';
+import EmptyPanel from './EmptyPanel';
 
 const SearchIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -16,15 +17,12 @@ const ClearIcon = () => (
 
 const SearchBar = ({ userId }) => {
   const {
-    query,
-    setQuery,
-    suggestions,
-    didYouMean,
-    isLoading,
-    isOpen,
-    selectSuggestion,
-    clearSearch,
-    closeDropdown,
+    query, setQuery,
+    suggestions, didYouMean,
+    isLoading, 
+    recentSearches, trendingSearches, panelLoading,
+    showPanel, showSuggestions,
+    selectSuggestion, clearSearch, closeDropdown, onFocus,
   } = useSearch(userId);
 
   const wrapperRef = useRef(null);
@@ -45,11 +43,12 @@ const SearchBar = ({ userId }) => {
     if (e.key === 'Escape') closeDropdown();
   };
 
-  const showDropdown = isOpen && (suggestions.length > 0 || (didYouMean && suggestions.length === 0));
+  
+  const isDropdownOpen= showPanel || showSuggestions;
 
   return (
     <div className="searchbar-wrapper" ref={wrapperRef}>
-      <div className={`searchbar-container ${showDropdown ? 'open' : ''}`}>
+      <div className={`searchbar-container ${isDropdownOpen ? 'open' : ''}`}>
         <span className="searchbar-icon">
           {isLoading ? <div className="spinner" /> : <SearchIcon />}
         </span>
@@ -61,11 +60,11 @@ const SearchBar = ({ userId }) => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
+          onFocus= {onFocus}
           autoComplete="off"
           spellCheck="false"
           aria-label="Search"
-          aria-autocomplete="list"
-          aria-expanded={showDropdown}
+          
         />
 
         {query && (
@@ -81,8 +80,17 @@ const SearchBar = ({ userId }) => {
         <button className="searchbar-search-btn">Search</button>
       </div>
 
+      {showPanel && (
+        <EmptyPanel 
+          recentSearches={recentSearches}
+          trendingSearches={trendingSearches}
+          panelLoading = {panelLoading}
+          onSelect = {selectSuggestion}
+          />
+      )}
+
       {/* Suggestions dropdown — only when suggestions exist */}
-      {showDropdown && (
+      {showSuggestions && (
         <SuggestionDropdown
           suggestions={suggestions}
           didYouMean={didYouMean}
@@ -98,8 +106,8 @@ const SearchBar = ({ userId }) => {
           Did you mean{' '}
           <button onClick={() => selectSuggestion(didYouMean)}>
             {didYouMean}
-          </button>
-          ?
+          </button>?
+          
         </div>
       )}
     </div>
