@@ -33,7 +33,7 @@ exports.getSuggestions = async (req, res) => {
 
 exports.selectQuery = async (req, res) => {
    try {
-      const { query } = req.query;
+      const { query } = req.body;
       const userId = req.body.userId ? parseInt(req.body.userId, 10) : null;
 
       if (!query) {
@@ -71,7 +71,7 @@ exports.selectQuery = async (req, res) => {
       res.status(200).json({success: true});
 
    } catch (err) {
-      console.error("error saving selected query:", error);
+      console.error("error saving selected query:", err);
       res.status(500).json({ error: 'Failed to save the query'});
    }
 }
