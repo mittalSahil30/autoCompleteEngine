@@ -21,7 +21,23 @@ const SearchLogs = sequilize.define('SearchLogs', {
    },
 
 }, {
-   timeStamps: true,
+   timestamps: true,
+   tableName: 'searchLogs',
+   indexes: [
+      {
+         name: 'idx_searchlogs_createdAt',
+         fields: ['createdAt'],
+      },
+      {
+         name: 'idx_searchlogs_userId',
+         fields: ['userId'],
+      },
+      {
+         name: 'idx_searchlogs_userId_query',
+         fields: ['userId', 'query'],
+      }
+   ]
+
 });
 
 module.exports = SearchLogs;

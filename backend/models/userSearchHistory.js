@@ -26,7 +26,17 @@ const userSearchHistory = sequelize.define('userSearchHistory', {
    }
 }, {
    timeStamps: true,
-   tableName: 'userSearchHistory'
+   tableName: 'userSearchHistory',
+   indexes: [
+      {
+         name: 'idx_userSearchHistory_userId_query',
+         unique: true,
+         fields: ['userId', 'query'],
+      }, {
+         name: 'idx_userSearchHistory_updatedAt',
+         fields: ['updatedAt'],
+      }
+   ]
 });
 
 module.exports = userSearchHistory;

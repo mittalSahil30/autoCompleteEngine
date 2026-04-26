@@ -7,11 +7,12 @@ const userSearchHistory = require('./models/userSearchHistory');
 
 const createTables = async () => {
    try {
-      await sequelize.sync({ force: true });
+      await sequelize.sync({ alter: true });
       console.log("Success: Tables created in MySQL Workbench!");
-      process.exit();
+      process.exit(0);
    } catch (error) {
       console.error("Error creating tables:", error);
+      process.exit(1);
    }
 };
 

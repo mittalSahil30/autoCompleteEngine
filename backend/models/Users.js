@@ -23,8 +23,15 @@ const Users = sequelize.define('Users', {
       allowNull: false,
    }
 }, {
-   timeStamps: true,
-   tableName: 'users'
+   timestamps: true,
+   tableName: 'users',
+   indexes: [
+      {
+         name: 'idx_users_email',
+         unique: true,
+         fields: ['email'],
+      }
+   ]
 });
 
 Users.beforeCreate(async (user) => {

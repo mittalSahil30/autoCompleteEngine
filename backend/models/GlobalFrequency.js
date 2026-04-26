@@ -22,7 +22,18 @@ const GlobalFrequency = sequilize.define('GlobalFrequency', {
    }
 }, {
    timeStamps: true,
-   tableName: 'global_frequency'
+   tableName: 'global_frequency', 
+   indexes: [
+      {
+         name: 'idx_global_frequency_query',
+         unique: true,
+         fields: ['query'],
+      }, 
+      {
+         name: 'idx_global_frequency_count',
+         fields: ['count'],
+      }
+   ]
 });
 
 module.exports = GlobalFrequency;
