@@ -84,7 +84,9 @@ node DBConnect.js        # creates tables + indexes
 node server.js           # port 5000
 
 # 3. Compile + run C++ engine
-g++ -std=c++17 -o engine main.cpp $(mysql_config --cflags --libs) -lpthread
+first enter the db_name and password of mysql database.
+
+g++ main.cpp -o server.exe -std=c++17 -DWIN32_LEAN_AND_MEAN -Iinclude -I"G:\mysql-connector\mysql-connector-c-6.1.11-winx64\include" -L"G:\mysql-connector\mysql-connector-c-6.1.11-winx64\lib" -lmysql -lws2_32 -lmswsock -pthread
 ./engine                 # port 8080
 
 # 4. Start frontend
